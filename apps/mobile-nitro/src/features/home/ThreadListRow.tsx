@@ -286,6 +286,12 @@ const SELECTION_CHECKBOX_WRAP_LAYOUT = {
   height: TITLE_LINE_HEIGHT,
   justifyContent: "center" as const,
 };
+const GROUP_SELECTION_CHECKBOX_WRAP_LAYOUT = {
+  ...SELECTION_CHECKBOX_WRAP_LAYOUT,
+  position: "absolute" as const,
+  left: 0,
+  top: 0,
+};
 const SELECTION_CHECKBOX_LAYOUT = {
   width: 22,
   height: 22,
@@ -1684,7 +1690,7 @@ function ThreadListRowView(props: ThreadRowData) {
           context.rowLayout[line].some((token) => token.id === "projectIcon"),
         )
       : !inFolder);
-  const selectionCheckbox = renderSelectionCheckbox(replacesProjectIcon);
+  const selectionCheckbox = renderSelectionCheckbox(replacesProjectIcon || grouped);
   const cardLayout = grouped
     ? sidebarPane
       ? SIDEBAR_GROUP_CARD_CONTAINER_LAYOUT
@@ -1849,7 +1855,15 @@ function ThreadListRowView(props: ThreadRowData) {
     );
 
   const bodyWithSelection =
-    selectionMode && cardLayout && !replacesProjectIcon ? (
+    selectionMode && cardLayout && grouped ? (
+      // The checkbox takes the connector's place, so titles stay put as they do outside groups.
+      <View layout={cardLayout} style={syncStyle}>
+        <View>
+          {body}
+          <View layout={GROUP_SELECTION_CHECKBOX_WRAP_LAYOUT}>{selectionCheckbox}</View>
+        </View>
+      </View>
+    ) : selectionMode && cardLayout && !replacesProjectIcon ? (
       <View layout={cardLayout} style={syncStyle}>
         <View layout={SELECTION_WRAP_LAYOUT}>
           <View layout={SELECTION_CHECKBOX_WRAP_LAYOUT}>{selectionCheckbox}</View>
@@ -1880,7 +1894,7 @@ function ThreadListRowView(props: ThreadRowData) {
           inset={sidebarPane ? 0 : 8}
         />
       ) : null}
-      {grouped ? (
+      {grouped && !selectionMode ? (
         <ThreadGroupRail
           end={item.item.groupEnd === true}
           active={item.item.groupActive === true}

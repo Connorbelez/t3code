@@ -2458,6 +2458,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     VISIBLE_ROW_LINES.some((line) => rowLayout[line].some((token) => token.id === "projectIcon"));
   const checkboxSize =
     replacesProjectIcon ||
+    grouped ||
     (selectionMode && variant !== "card" && !inFolder && Boolean(props.project))
       ? Math.round(metrics.projectIconSize)
       : 22;
@@ -2467,7 +2468,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       importantForAccessibility="no-hide-descendants"
       className="justify-center"
       style={
-        variant === "card" && !replacesProjectIcon ? { height: metrics.titleLineHeight } : undefined
+        (variant === "card" || grouped) && !replacesProjectIcon
+          ? { height: metrics.titleLineHeight }
+          : undefined
       }
     >
       <View
@@ -2581,7 +2584,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   );
 
   const selectableCardContent =
-    selectionMode && !replacesProjectIcon ? (
+    selectionMode && grouped ? (
+      // The checkbox takes the connector's place, so titles stay put as they do outside groups.
+      <View>
+        <View className="absolute left-0 top-0">{selectionCheckbox}</View>
+        {fadedCardContent}
+      </View>
+    ) : selectionMode && !replacesProjectIcon ? (
       <View className="flex-row items-start gap-3">
         {selectionCheckbox}
         <View className="min-w-0 flex-1">{fadedCardContent}</View>
@@ -2685,7 +2694,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         {props.outline?.color ? (
           <ThreadGroupTint color={props.outline.color} end={props.groupEnd === true} />
         ) : null}
-        {grouped ? (
+        {grouped && !selectionMode ? (
           <ThreadGroupRail
             end={props.groupEnd === true}
             active={props.groupActive === true}
